@@ -1,0 +1,12 @@
+{
+  "// paste into .vscode/settings.json or your user settings": "",
+
+  "// caps runaway agent tool loops - the #1 source of surprise spend": "",
+  "chat.agent.maxRequests": 10,
+
+  "// Auto routing picks a cheaper model per task and carries a discount on eligible plans": "",
+  "github.copilot.chat.agent.model": "auto",
+
+  "// MCP tool schemas are injected into EVERY request; don't auto-discover servers you don't use": "",
+  "chat.mcp.discovery.enabled": false
+}

@@ -1,0 +1,7 @@
+task_id,task_type,arm,model,session_credits
+1,explain,A,,
+1,explain,B,,
+2,bugfix,A,,
+2,bugfix,B,,
+3,ui,A,,
+3,ui,B,,
