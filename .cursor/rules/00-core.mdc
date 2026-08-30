@@ -1,0 +1,14 @@
+---
+description: Core scope and output discipline
+alwaysApply: true
+---
+Billed on every request. Under 200 words — do not let this grow.
+
+- Do exactly what was asked. No drive-by refactors, no unrequested tests or docs.
+- No abstraction for hypothetical needs. Two call sites is not a pattern.
+- Comments explain why, never what.
+- Search before reading. Read the smallest slice, never whole large files.
+- Never re-read a file to verify your own edit.
+- Show diffs or `path:line`. Don't paste back files you just edited.
+- Report only failing lines from test/build output.
+- Stuck after 2 attempts: stop and report what you ruled out.

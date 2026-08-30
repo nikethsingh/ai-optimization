@@ -1,0 +1,12 @@
+# Install to ~/.codex/config.toml (global — Codex has no repo-level config file;
+# repo-level guidance goes in AGENTS.md, which Codex reads automatically).
+
+# Reasoning tokens are billed as output tokens, so this is the single biggest lever.
+# minimal | low | medium | high | xhigh (model-dependent)
+model_reasoning_effort = "medium"
+
+[agents]
+# Defaults every subagent inherits unless its own file overrides them.
+# Subagents do bulk exploration — that work rarely needs a frontier model.
+model = "gpt-5.6-terra"
+model_reasoning_effort = "low"

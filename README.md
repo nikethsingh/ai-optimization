@@ -1,14 +1,18 @@
-# copilot-optimization
+# ai-optimization
 
-Cuts GitHub Copilot AI Credit burn. Built for the **usage-based billing** model that
-replaced premium requests on 2026-06-01: credits are consumed by **token usage — input,
-output, and cached**, at each model's published API rate. Code completions and Next Edit
-suggestions stay free.
+Token-cost controls for **GitHub Copilot, Claude Code, Cursor, Codex, and Gemini** — one
+shared rules file plus thin per-tool adapters. Per-tool knobs and billing models are in
+**`TOOLS.md`**; the verification harness is in **`measure/`**.
+
+Built for token-based billing, which is now every one of these tools. For Copilot
+specifically that's the AI Credits model that replaced premium requests on 2026-06-01:
+credits are consumed by **input, output, and cached** tokens at each model's API rate.
+Code completions and Next Edit stay free.
 
 ## Why this shape
 
-Under the old per-request billing, prompt length was free and only turn *count* mattered.
-Under token billing that inverts:
+Under Copilot's old per-request billing, prompt length was free and only turn *count*
+mattered. Under token billing — all five tools — that inverts:
 
 - Every turn re-sends the whole accumulated conversation, so **session length is
   superlinear in cost**. Long agent runs are the expensive thing, not many short ones.
@@ -32,41 +36,61 @@ it out of the repo entirely.
 
 ### Where each file has to live
 
-Copilot only reads these from exact paths. Everything else is your choice.
+Each tool reads only from its own paths. Everything else is your choice.
 
 ```
 your-repo/
+├── AGENTS.md                    SOURCE OF TRUTH — Codex, Cursor, Gemini CLI read natively
+├── CLAUDE.md                    one line: @AGENTS.md  (+ Claude-only notes)
+├── GEMINI.md -> AGENTS.md       symlink
 ├── .github/
-│   ├── copilot-instructions.md          always loaded, every request
-│   ├── instructions/*.instructions.md    loaded when `applyTo` glob matches
-│   ├── agents/*.agent.md                 loaded only when you select the agent
-│   ├── prompts/*.prompt.md               loaded only when you run the prompt
-│   └── skills/<name>/SKILL.md            loaded only when Copilot judges it relevant
-├── .vscode/settings.json                 editor-side caps and routing
-└── measure/                              yours; Copilot never reads it
+│   ├── copilot-instructions.md   always loaded, every request
+│   ├── instructions/*.md         loaded when applyTo glob matches
+│   ├── agents/*.agent.md         loaded only when you select the agent
+│   ├── prompts/*.prompt.md       loaded only when you run the prompt
+│   └── skills/<name>/SKILL.md    loaded only when judged relevant
+├── .claude/
+│   ├── agents/*.md               subagents, one model tier each
+│   ├── skills/<name>/SKILL.md
+│   └── settings.json             default model + pre-approved read-only commands
+├── .cursor/rules/
+│   ├── 00-core.mdc               alwaysApply: true  <- the expensive tier, 110 words
+│   ├── frontend.mdc              globs: **/*.tsx    <- free until a .tsx is in context
+│   └── tests.mdc                 globs
+├── .vscode/settings.json         Copilot loop cap + Auto routing
+├── codex-config.toml.example     install to ~/.codex/config.toml (global, not per-repo)
+└── measure/                      yours; no tool reads it
 ```
 
-Two naming notes:
+Naming notes:
 
-- **Custom chat modes were renamed to custom agents**: `.github/agents/*.agent.md`. Older
-  VS Code builds want `.github/agents/*.agent.md` instead. If your picker shows
-  nothing, generate the legacy copies:
+- Copilot's **custom chat modes were renamed to custom agents**: `.github/agents/*.agent.md`.
+  Older VS Code wants `.github/chatmodes/*.chatmode.md`:
   ```bash
   mkdir -p .github/chatmodes
   for f in .github/agents/*.agent.md; do
     cp "$f" ".github/chatmodes/$(basename "$f" .agent.md).chatmode.md"
   done
   ```
-- **Skills** are read from `.github/skills/`, and also `.claude/skills/` or `.agents/skills/`
-  if you want them shared across tools. `~/.copilot/skills/` is the *personal* location on
-  your machine — that one is per-developer, not per-repo, so it can't be committed.
+- Skills read from `.github/skills/` (Copilot) and `.claude/skills/` (Claude Code);
+  `.agents/skills/` also works for both. `~/.copilot/skills/` is personal and per-machine,
+  so it can't be committed.
+- Codex has **no repo-level config file** — repo guidance goes in `AGENTS.md`, and knobs
+  like reasoning effort go in global `~/.codex/config.toml`.
 
 ### Why the loading rules matter for cost
 
-That right-hand column is the whole cost design. `copilot-instructions.md` is billed on
-every single request, so it stays short. Agents, prompts, and skills cost nothing until
-they're used, so detail belongs there — which is why the long guidance sits in
-`.github/skills/token-budget/SKILL.md` and not in the instructions file.
+Those right-hand annotations are the whole cost design, and it's the same shape in every
+tool: exactly one always-on tier, kept short, plus lazy tiers where detail is free.
+
+| tier | Copilot | Claude Code | Cursor | Codex / Gemini |
+|---|---|---|---|---|
+| always-on (expensive) | `copilot-instructions.md` | `CLAUDE.md` | `alwaysApply: true` | `AGENTS.md` |
+| glob-scoped | `instructions/` + `applyTo` | — | `globs:` | — |
+| on demand (free until used) | agents, prompts, skills | subagents, skills | description-only rules | custom agents |
+
+Detail belongs in the bottom row. That's why the long guidance lives in
+`skills/token-budget/SKILL.md` and the always-on files stay under 200 words.
 
 ## What's in it
 

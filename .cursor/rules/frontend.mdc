@@ -1,0 +1,15 @@
+---
+description: Frontend component conventions
+globs: ["**/*.tsx", "**/*.jsx", "**/*.css", "**/*.scss"]
+alwaysApply: false
+---
+Loads only when a matching file is in context, so detail here is cheap.
+
+- Grep the components directory for an existing component before creating a new one.
+  Reuse or extend it. Say which one you found.
+- Read exactly ONE nearby sibling component to match conventions. One, not five.
+- Match the existing styling system. Never introduce a second one.
+- No new dependencies, no new global state, no design-system invention.
+- Static markup and props first. Add interactivity only when asked.
+- Output the component file only — not also a story, a test, and a README.
+- Accessibility: semantic elements, labels on inputs, keyboard reachable.

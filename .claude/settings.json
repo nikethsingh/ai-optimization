@@ -1,0 +1,14 @@
+{
+  "$comment": "Cheap default. Escalate per-task with /model, not globally.",
+  "model": "sonnet",
+  "permissions": {
+    "$comment": "Pre-approving read-only commands avoids re-prompt round trips.",
+    "allow": [
+      "Bash(git diff:*)",
+      "Bash(git status)",
+      "Bash(git log:*)",
+      "Read(**)"
+    ],
+    "deny": []
+  }
+}
